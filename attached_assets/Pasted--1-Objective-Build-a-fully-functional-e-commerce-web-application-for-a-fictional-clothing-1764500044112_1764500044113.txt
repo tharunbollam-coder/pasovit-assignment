@@ -1,0 +1,303 @@
+### 1. Objective
+
+Build a **fully functional e-commerce web application** for a fictional clothing brand using the **MERN stack** (MongoDB, Express.js, React, Node.js).
+
+The application must support user registration/login, product browsing with search & advanced filters, shopping cart (works for guests and logged-in users), mock checkout, order saving, and sending an **order confirmation email** via Nodemailer.
+
+**Primary Focus**: Robust backend logic, security, and full-stack integration.
+
+**Frontend**: Keep it simple and functional (no advanced styling required).
+
+**Using MongoDB is highly preferred (gives advantage in shortlisting).**
+
+---
+
+### 2. Technical Requirements
+
+| Category | Requirement |
+| --- | --- |
+| Node.js | v18 or higher |
+| Database | MongoDB (preferred) or PostgreSQL/MySQL |
+| Backend Framework | Express.js |
+| Frontend | React.js (Create React App or Vite) |
+| State Management | React Context or Redux (optional, Context is enough) |
+| Authentication | JWT + HTTP-only cookies (recommended) |
+| Password Hashing | bcrypt |
+| Email Service | Nodemailer + Gmail | 
+| Image Hosting | Use placeholder URLs (e.g., Unsplash, Picsum) or upload to Cloudinary (optional) |
+
+| Package Manager | npm | 
+
+---
+
+### 3. Step-by-Step Instructions (Beginner-Friendly)
+
+### Phase 1: Project Setup
+
+1. Create root folder: `clothing-ecommerce`
+2. Inside root:
+    - Create `backend` folder → `cd backend` → `npm init -y` → install dependencies
+    - Create `frontend` folder → `npx create-react-app .` or `npm create vite@latest`
+
+### Phase 2: Backend Setup (Most Important)
+
+1. Install required packages:
+    
+    ```bash
+    npm install express mongoose bcryptjs jsonwebtoken cookie-parser cors dotenv nodemailer
+    npm install --save-dev nodemon
+    ```
+    
+2. Setup basic Express server (`server.js` or `index.js`)
+3. Connect to MongoDB using Mongoose
+4. Create `.env` file with:
+    
+    ```
+    PORT=5000
+    MONGO_URI=your_mongodb_connection_string
+    JWT_SECRET=your_strong_secret_key
+    NODE_ENV=development
+    EMAIL_USER=yourgmail@gmail.com
+    EMAIL_PASS=your_app_password
+    ```
+    
+
+### Phase 3: Models (MongoDB)
+
+Create the following models in `backend/models/`:
+
+1. `User.js` → name, email, password, role (optional)
+2. `Product.js` → name, description, price, image, category, sizes (array), stock
+3. `Cart.js` → user (ref), items: [{ product, size, qty }]
+4. `Order.js` → user (ref), items: [{ product, name, size, qty, price }], totalPrice, orderDate, status
+
+### Phase 4: Authentication System
+
+1. Register Route → hash password with bcrypt → save user
+2. Login Route → compare password → generate JWT → set HTTP-only cookie
+3. Protect routes using middleware (`authMiddleware.js`)
+
+### Phase 5: Product Seeding (Minimum 20 Products)
+
+Create `seedProducts.js` with array of 20+ clothing items (T-shirts, Hoodies, Jeans, Dresses, Jackets, etc.) with varied categories and sizes.
+
+Run once to populate DB:
+
+```jsx
+node seedProducts.js
+```
+
+### Phase 6: Product APIs
+
+- GET `/api/products` → with search, filter (category, size, price), pagination
+- GET `/api/products/:id` → single product
+
+**Important**: Filters must work together
+
+Example query:
+
+`/api/products?category=Men&size=L&minPrice=20&maxPrice=100&page=1&limit=10&search=denim`
+
+### Phase 7: Shopping Cart System
+
+- Cart should work for **both logged-in and guest users**
+- For guests → store cart in `localStorage`
+- For logged-in → sync with MongoDB `Cart` collection on login
+- APIs:
+    - POST `/api/cart/add`
+    - PUT `/api/cart/update`
+    - DELETE `/api/cart/remove`
+    - GET `/api/cart` → return user's cart
+
+### Phase 8: Checkout & Order Placement
+
+- POST `/api/orders`
+    - Validate stock (optional bonus)
+    - Create order document
+    - Clear user’s cart
+    - Trigger email using Nodemailer
+
+### Phase 9: Send Order Confirmation Email
+
+Use Nodemailer to send HTML email containing:
+
+- Order ID
+- Date
+- List of items (name, size, qty, price)
+- Total amount
+- Thank you message
+
+### Phase 10: Frontend (React)
+
+Create the following pages/components:
+
+| Page | Route | Key Features |
+| --- | --- | --- |
+| Home | `/` | Product grid + filters |
+| Product List | `/products` | Search bar, filters, pagination |
+| Product Detail | `/product/:id` | Size selector, Add to Cart |
+| Login / Register | `/login`, `/register` | Forms with validation |
+| Cart | `/cart` | List items, update qty, remove |
+| Checkout | `/checkout` | Summary + Place Order button |
+| Order Success | `/order/:id` | Show confirmation |
+
+Use `axios` for API calls
+
+Use React Router v6
+
+Persist cart using Context API + localStorage
+
+### Phase 11: Final Testing
+
+- Test guest cart → login → cart merges
+- Test filters + search + pagination together
+- Test order creation and email receipt
+- Test protected routes (unauthorized access)
+
+---
+
+### 4. Project Structure (Recommended)
+
+```
+clothing-ecommerce/
+├── backend/
+│   ├── config/
+│   │   └── db.js
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── productController.js
+│   │   ├── cartController.js
+│   │   └── orderController.js
+│   ├── middleware/
+│   │   ├── authMiddleware.js
+│   │   └── errorHandler.js
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── Product.js
+│   │   ├── Cart.js
+│   │   └── Order.js
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── productRoutes.js
+│   │   ├── cartRoutes.js
+│   │   └── orderRoutes.js
+│   ├── utils/
+│   │   └── sendEmail.js
+│   ├── seedProducts.js
+│   ├── server.js
+│   └── .env
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Navbar.jsx
+│   │   │   ├── ProductCard.jsx
+│   │   │   ├── Filters.jsx
+│   │   │   └── CartItem.jsx
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx
+│   │   │   └── CartContext.jsx
+│   │   ├── pages/
+│   │   │   ├── Home.jsx
+│   │   │   ├── Products.jsx
+│   │   │   ├── ProductDetail.jsx
+│   │   │   ├── Cart.jsx
+│   │   │   ├── Checkout.jsx
+│   │   │   └── OrderSuccess.jsx
+│   │   ├── services/
+│   │   │   └── api.js (axios instance)
+│   │   ├── App.jsx
+│   │   └── index.css
+│
+└── README.md (with setup instructions)
+```
+
+---
+
+### 5. Example Code Snippets (For Guidance Only)
+
+### Protect Route Middleware
+
+```jsx
+const protect = (req, res, next) => {
+  const token = req.cookies.jwt;
+  if (!token) return res.status(401).json({ message: "Not authorized" });
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (err) {
+    res.status(401).json({ message: "Invalid token" });
+  }
+};
+```
+
+### Send Email Utility
+
+```jsx
+const sendOrderEmail = async (order, user) => {
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
+  });
+
+  const mailOptions = {
+    from: process.env.EMAIL_USER,
+    to: user.email,
+    subject: `Order Confirmation - #${order._id}`,
+    html: `<h1>Thank you for your order!</h1>
+           <p>Order ID: ${order._id}</p>
+           <p>Date: ${new Date(order.orderDate).toLocaleDateString()}</p>
+           <h3>Items:</h3>
+           ${order.items.map(item => `<p>${item.name} (${item.size}) x${item.qty} - ₹${item.price}</p>`).join('')}
+           <h2>Total: ₹${order.totalPrice}</h2>`
+  };
+
+  await transporter.sendMail(mailOptions);
+};
+```
+
+### Filter Products Query (MongoDB)
+
+```jsx
+let query = {};
+
+if (search) {
+  query.$or = [
+    { name: { $regex: search, $options: 'i' } },
+    { description: { $regex: search, $options: 'i' } }
+  ];
+}
+if (category && category !== 'All') query.category = category;
+if (size) query.sizes = size;
+if (minPrice || maxPrice) {
+  query.price = {};
+  if (minPrice) query.price.$gte = minPrice;
+  if (maxPrice) query.price.$lte = maxPrice;
+}
+
+const products = await Product.find(query)
+  .skip((page - 1) * limit)
+  .limit(limit);
+```
+
+---
+
+### Bonus Points (Not Mandatory but Impressive)
+
+- Responsive frontend (mobile-friendly)
+- Loading spinners & error messages
+- Input validation (Joi or express-validator)
+- Rate limiting
+- Deploy on Render / Railway / Vercel
+
+---
+
+**Submission Requirements**:
+
+- GitHub repository (public access)
+- `README.md` with setup and run instructions
+- Live demo link
+
+**Focus on clean, readable, and secure code.**
